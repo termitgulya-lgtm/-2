@@ -1,0 +1,20 @@
+workflows:
+  gold-calculator-android:
+    name: Gold Calculator V1.3 APK
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      java: 17
+    scripts:
+      - name: Install Android SDK
+        script: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install Gradle 8.9
+        script: |
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle-8.9.zip
+          unzip -oq /tmp/gradle-8.9.zip -d /tmp/gold-gradle
+      - name: Build APK
+        script: |
+          /tmp/gold-gradle/gradle-8.9/bin/gradle --no-daemon assembleDebug
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
