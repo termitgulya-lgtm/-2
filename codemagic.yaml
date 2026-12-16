@@ -7,31 +7,53 @@ workflows:
       java: 17
     scripts:
     - name: Install Android SDK
-      script: |
-        set -e
+      script: 'set -e
+
         SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Library/Android/sdk}}"
-        mkdir -p "$SDK_ROOT"
-        SDKMANAGER="$(command -v sdkmanager || true)"
-        if [ -z "$SDKMANAGER" ]; then
-          SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)"
-        fi
-        if [ -z "$SDKMANAGER" ]; then
-          curl -fL --retry 3 https://dl.google.com/android/repository/commandlinetools-mac-11076708_latest.zip -o /tmp/android-tools.zip
-          mkdir -p /tmp/gold-android-tools "$SDK_ROOT/cmdline-tools"
-          unzip -oq /tmp/android-tools.zip -d /tmp/gold-android-tools
-          mv /tmp/gold-android-tools/cmdline-tools "$SDK_ROOT/cmdline-tools/gold"
-          SDKMANAGER="$SDK_ROOT/cmdline-tools/gold/bin/sdkmanager"
-        fi
+
+        mkdir -p "$SDK_ROOT/cmdline-tools"
+
+        TOOLS_TMP="$(mktemp -d)"
+
+        curl -fL --retry 3 https://dl.google.com/android/repository/commandlinetools-mac-11076708_latest.zip
+        -o "$TOOLS_TMP/tools.zip"
+
+        unzip -q "$TOOLS_TMP/tools.zip" -d "$TOOLS_TMP"
+
+        TOOLS_DIR="$SDK_ROOT/cmdline-tools/gold-11076708"
+
+        rm -rf "$TOOLS_DIR"
+
+        mv "$TOOLS_TMP/cmdline-tools" "$TOOLS_DIR"
+
+        SDKMANAGER="$TOOLS_DIR/bin/sdkmanager"
+
         chmod +x "$SDKMANAGER"
-        yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
-        "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
-        printf 'sdk.dir=%s\n' "$SDK_ROOT" > local.properties
+
+        java -version
+
+        "$SDKMANAGER" --sdk_root="$SDK_ROOT" --version
+
+        set +o pipefail
+
+        yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses
+
+        "$SDKMANAGER" --sdk_root="$SDK_ROOT" ''platform-tools'' ''platforms;android-35''
+        ''build-tools;35.0.0''
+
+        printf ''sdk.dir=%s\n'' "$SDK_ROOT" > local.properties
+
+        '
     - name: Install Gradle 8.9
-      script: |
-        curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle-8.9.zip
+      script: 'curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.9-bin.zip
+        -o /tmp/gradle-8.9.zip
+
         unzip -oq /tmp/gradle-8.9.zip -d /tmp/gold-gradle
+
+        '
     - name: Build APK
-      script: |
-        /tmp/gold-gradle/gradle-8.9/bin/gradle --no-daemon assembleDebug
+      script: '/tmp/gold-gradle/gradle-8.9/bin/gradle --no-daemon assembleDebug
+
+        '
     artifacts:
     - app/build/outputs/apk/debug/*.apk
