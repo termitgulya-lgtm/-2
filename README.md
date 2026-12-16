@@ -1,0 +1,2 @@
+# Gold Calculator V1.3
+Распакуйте архив и загрузите содержимое в корень репозитория GitHub, включая скрытую папку .github. В Actions выберите Build Gold Calculator APK → Run workflow. После успешной сборки скачайте артефакт Gold-Calculator-V1.3-APK и распакуйте app-debug.apk. Для локальной сборки: Android Studio, SDK 35, Gradle 8.9, JDK 17; gradle assembleDebug. APK отладочный, не для публикации в Google Play. Сборка и тестирование на Android в исходной среде не выполнялись.

@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'com.goldcalculator.app'
+ compileSdk 35
+ defaultConfig { applicationId 'com.goldcalculator.app'; minSdk 23; targetSdk 34; versionCode 13; versionName '1.3' }
+}
